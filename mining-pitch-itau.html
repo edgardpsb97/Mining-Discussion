@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mineração — Discussão Estratégica</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+  :root {
+    --navy: #0A1628; --navy2: #0F1E38; --accent: #E87722; --accent-light: #FF9A4D;
+    --gold: #D4A843; --gold-light: #E8C876; --copper: #B87333; --teal: #0ABAB5;
+    --white: #FFFFFF; --g100: #F7F8FA; --g200: #E8ECF1; --g300: #C5CDD8;
+    --g500: #6B7A90; --red: #E74C3C; --green: #27AE60;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html { scroll-behavior:smooth; }
+  body { font-family:'Inter',-apple-system,sans-serif; background:var(--navy); color:var(--white); overflow-x:hidden; }
+
+  nav { position:fixed; top:0; left:0; right:0; z-index:100; background:rgba(10,22,40,.92); backdrop-filter:blur(20px); border-bottom:1px solid rgba(255,255,255,.06); padding:0 40px; display:flex; align-items:center; height:56px; gap:28px; }
+  nav .logo { font-weight:800; font-size:13px; letter-spacing:2px; color:var(--accent); text-transform:uppercase; white-space:nowrap; }
+  nav .nav-links { display:flex; gap:4px; overflow-x:auto; scrollbar-width:none; }
+  nav .nav-links::-webkit-scrollbar { display:none; }
+  nav a { color:var(--g300); text-decoration:none; font-size:12px; font-weight:500; padding:6px 12px; border-radius:6px; white-space:nowrap; transition:.2s; }
+  nav a:hover, nav a.active { color:var(--white); background:rgba(255,255,255,.08); }
+
+  section { min-height:100vh; padding:90px 60px 60px; display:flex; flex-direction:column; justify-content:center; }
+  @media(max-width:900px){ section { padding:80px 24px 40px; } }
+
+  .hero { text-align:center; position:relative; overflow:hidden; }
+  .hero::before { content:''; position:absolute; top:-200px; left:50%; transform:translateX(-50%); width:800px; height:800px; background:radial-gradient(circle,rgba(232,119,34,.07) 0%,transparent 70%); pointer-events:none; }
+  .badge { display:inline-block; background:rgba(232,119,34,.1); color:var(--accent); font-size:11px; font-weight:600; letter-spacing:2px; text-transform:uppercase; padding:6px 18px; border-radius:30px; margin-bottom:28px; border:1px solid rgba(232,119,34,.18); }
+  .hero h1 { font-size:clamp(32px,4.5vw,56px); font-weight:900; line-height:1.1; max-width:850px; margin:0 auto 20px; background:linear-gradient(135deg,var(--white),var(--g300)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
+  .hero p { font-size:17px; color:var(--g300); max-width:680px; margin:0 auto 44px; line-height:1.7; }
+  .hero-stats { display:flex; justify-content:center; gap:40px; flex-wrap:wrap; }
+  .hero-stat .number { font-size:36px; font-weight:800; color:var(--accent); }
+  .hero-stat .label { font-size:11px; color:var(--g500); text-transform:uppercase; letter-spacing:1px; margin-top:4px; text-align:center; }
+
+  .stag { display:inline-block; font-size:11px; font-weight:700; color:var(--accent); letter-spacing:3px; text-transform:uppercase; margin-bottom:10px; }
+  .stitle { font-size:clamp(26px,3.2vw,40px); font-weight:800; line-height:1.15; margin-bottom:14px; max-width:780px; }
+  .ssub { font-size:16px; color:var(--g300); max-width:680px; line-height:1.7; margin-bottom:40px; }
+
+  .g2 { display:grid; grid-template-columns:1fr 1fr; gap:28px; }
+  .g3 { display:grid; grid-template-columns:repeat(3,1fr); gap:22px; }
+  .g4 { display:grid; grid-template-columns:repeat(4,1fr); gap:18px; }
+  @media(max-width:900px){ .g2,.g3,.g4 { grid-template-columns:1fr; } }
+
+  .c { background:rgba(255,255,255,.03); border:1px solid rgba(255,255,255,.06); border-radius:14px; padding:28px; transition:.3s; }
+  .c:hover { background:rgba(255,255,255,.05); border-color:rgba(255,255,255,.1); transform:translateY(-1px); }
+  .c h3 { font-size:17px; font-weight:700; margin-bottom:8px; }
+  .c p { font-size:13.5px; color:var(--g300); line-height:1.6; }
+  .big { font-size:30px; font-weight:800; margin-bottom:4px; }
+
+  .ac { background:linear-gradient(135deg,rgba(232,119,34,.07),rgba(232,119,34,.02)); border:1px solid rgba(232,119,34,.14); border-radius:14px; padding:28px; }
+  .ins { background:rgba(232,119,34,.05); border-left:3px solid var(--accent); padding:18px 22px; border-radius:0 12px 12px 0; margin-top:20px; }
+  .ins p { font-size:14.5px; color:var(--g200); line-height:1.6; font-style:italic; }
+  .co { background:linear-gradient(135deg,rgba(10,186,181,.07),rgba(10,186,181,.02)); border:1px solid rgba(10,186,181,.14); border-radius:14px; padding:24px 28px; margin-top:28px; }
+  .co p { font-size:14.5px; color:var(--g200); line-height:1.65; }
+  .co strong { color:var(--teal); }
+
+  .dt { width:100%; border-collapse:separate; border-spacing:0; font-size:13px; border-radius:12px; overflow:hidden; border:1px solid rgba(255,255,255,.06); }
+  .dt thead { background:rgba(232,119,34,.08); }
+  .dt th { text-align:left; padding:12px 16px; font-weight:600; font-size:11px; text-transform:uppercase; letter-spacing:1px; color:var(--accent-light); border-bottom:1px solid rgba(255,255,255,.06); }
+  .dt td { padding:12px 16px; color:var(--g200); border-bottom:1px solid rgba(255,255,255,.03); }
+  .dt tr:last-child td { border-bottom:none; }
+  .dt .rk { color:var(--gold); font-weight:700; }
+
+  .bar-chart { display:flex; flex-direction:column; gap:12px; }
+  .bar-item { display:flex; align-items:center; gap:14px; }
+  .bar-label { width:100px; font-size:12px; font-weight:500; color:var(--g200); text-align:right; flex-shrink:0; }
+  .bar-track { flex:1; height:28px; background:rgba(255,255,255,.04); border-radius:7px; overflow:hidden; }
+  .bar-fill { height:100%; border-radius:7px; display:flex; align-items:center; padding-left:10px; font-size:11px; font-weight:700; color:var(--white); }
+
+  .pill { display:inline-block; font-size:10px; font-weight:600; padding:3px 10px; border-radius:16px; margin:2px 3px 2px 0; }
+  .pill-a { background:rgba(232,119,34,.12); color:var(--accent-light); }
+  .pill-t { background:rgba(10,186,181,.12); color:var(--teal); }
+  .pill-g { background:rgba(212,168,67,.12); color:var(--gold-light); }
+
+  .case { background:rgba(255,255,255,.03); border:1px solid rgba(255,255,255,.06); border-radius:14px; padding:28px; position:relative; overflow:hidden; }
+  .case::before { content:''; position:absolute; top:0; left:0; right:0; height:3px; }
+  .case-gold::before { background:linear-gradient(90deg,var(--gold),var(--accent)); }
+  .case-tag { font-size:10px; font-weight:700; letter-spacing:2px; text-transform:uppercase; margin-bottom:10px; }
+
+  .vs-grid { display:grid; grid-template-columns:1fr auto 1fr; gap:24px; align-items:start; }
+  .vs-div { display:flex; align-items:center; justify-content:center; font-size:14px; font-weight:800; color:var(--g500); padding-top:36px; }
+  @media(max-width:900px){ .vs-grid{grid-template-columns:1fr;} .vs-div{display:none;} }
+
+  .src { font-size:10px; color:var(--g500); margin-top:14px; font-style:italic; }
+
+  .proj { display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:16px; }
+  .proj-card { padding:20px; background:rgba(255,255,255,.03); border:1px solid rgba(255,255,255,.05); border-radius:12px; }
+  .proj-card .proj-name { font-size:14px; font-weight:700; margin-bottom:4px; }
+  .proj-card .proj-co { font-size:11px; color:var(--g500); margin-bottom:8px; }
+  .proj-card p { font-size:12px; color:var(--g300); line-height:1.5; }
+  .proj-card .proj-val { font-size:18px; font-weight:800; color:var(--accent); margin-top:8px; }
+
+  .foot { min-height:auto; padding:50px 60px; text-align:center; border-top:1px solid rgba(255,255,255,.06); }
+  .foot p { color:var(--g500); font-size:12px; }
+
+  .tc { display:grid; grid-template-columns:1fr 1fr; gap:40px; align-items:start; }
+  @media(max-width:900px){ .tc{grid-template-columns:1fr;} }
+
+  .qcard { background:linear-gradient(135deg,rgba(232,119,34,.06),rgba(232,119,34,.02)); border:1px solid rgba(232,119,34,.12); border-radius:14px; padding:28px; }
+  .qcard h3 { color:var(--accent); font-size:17px; margin-bottom:14px; }
+  .qcard .q { font-size:14px; color:var(--g200); line-height:1.6; padding:10px 0; border-bottom:1px solid rgba(255,255,255,.05); }
+  .qcard .q:last-child { border-bottom:none; }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">Mineração — Discussão</div>
+  <div class="nav-links">
+    <a href="#hero">Início</a>
+    <a href="#tese">A Tese</a>
+    <a href="#brasil">Brasil</a>
+    <a href="#gap">O Gap + Case Aura</a>
+    <a href="#pergunta">Discussão</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section id="hero" class="hero">
+  <div class="badge">Discussão Estratégica</div>
+  <h1>Mineração como oportunidade estratégica para o Itaú</h1>
+  <p>Discussão sobre oportunidades no setor mineral e o posicionamento do banco no segmento</p>
+  <div class="hero-stats">
+    <div class="hero-stat">
+      <div class="number">4x</div>
+      <div class="label">Demanda por minerais<br>críticos até 2040</div>
+      <div style="font-size:9px; color:var(--g500); margin-top:4px;">IEA, 2025</div>
+    </div>
+    <div class="hero-stat">
+      <div class="number">US$68bi</div>
+      <div class="label">Pipeline de investimentos<br>em mining no Brasil (2025-29)</div>
+      <div style="font-size:9px; color:var(--g500); margin-top:4px;">IBRAM, 2025</div>
+    </div>
+    <div class="hero-stat">
+      <div class="number">1.091</div>
+      <div class="label">Mineradoras listadas<br>na TSX. Na B3: &lt;10</div>
+      <div style="font-size:9px; color:var(--g500); margin-top:4px;">TMX Group / B3</div>
+    </div>
+    <div class="hero-stat">
+      <div class="number">80%</div>
+      <div class="label">Do investimento exploratório<br>no Brasil vem de fora</div>
+      <div style="font-size:9px; color:var(--g500); margin-top:4px;">Invest Mining / A&M, 2025</div>
+    </div>
+  </div>
+</section>
+
+<!-- 1. A TESE -->
+<section id="tese" style="background:linear-gradient(180deg,var(--navy),var(--navy2));">
+  <div class="stag">01 — A Tese</div>
+  <div class="stitle">Mineração virou setor estratégico.<br>A demanda é <span style="color:var(--accent)">secular</span>, não cíclica.</div>
+  <div class="ssub">Dois drivers estruturais sustentam décadas de demanda crescente. A oferta precisa crescer de forma massiva para acompanhar — e isso significa novos projetos, investimentos e oportunidades.</div>
+
+  <div class="g2">
+    <div>
+      <div class="c" style="margin-bottom:20px;">
+        <h3 style="color:var(--teal)">Driver 1: Transição energética + AI</h3>
+        <p>A IEA estima que a demanda por minerais para tecnologias limpas deve quadruplicar até 2040. Data centers mais que dobram consumo elétrico até 2030, puxando demanda de cobre, alumínio e terras raras para redes e geração. Um EV requer ~6x mais minerais que um carro convencional, e uma planta eólica consome ~9x (onshore) a ~13x (offshore) mais minerais que uma a gás por MW.</p>
+        <div style="margin-top:14px;">
+          <span class="pill pill-t">Cobre</span><span class="pill pill-t">Lítio</span><span class="pill pill-t">Níquel</span><span class="pill pill-t">Terras Raras</span><span class="pill pill-t">Grafita</span><span class="pill pill-t">Alumínio</span>
+        </div>
+      </div>
+      <div class="c">
+        <h3 style="color:var(--gold)">Driver 2: Real assets / Debasement</h3>
+        <p>Déficits fiscais persistentes e expansão monetária direcionam fluxo estrutural para ativos reais. Aumento expressivo de demanda de ouro por bancos centrais, prata com déficit pelo 6º ano seguido. Investidores buscando hard assets como proteção de patrimônio.</p>
+      </div>
+    </div>
+    <div>
+      <div class="c" style="margin-bottom:20px;">
+        <h3 style="color:var(--accent)">A consequência: investimento massivo em novos projetos</h3>
+        <p>Para atender essa demanda, a oferta precisa crescer de forma significativa — e isso exige novos projetos, novas minas, e muito investimento. Alguns números:</p>
+        <div style="margin-top:12px; display:flex; flex-direction:column; gap:10px;">
+          <p>→ <strong style="color:var(--accent)">Cobre:</strong> a indústria precisa de US$250bi+ em investimentos até 2035 para fechar o gap de oferta. Brasil tem pipeline crescente em Carajás (Vale, Ero Copper) e novas fronteiras em GO e MT.</p>
+          <p>→ <strong style="color:var(--accent)">Lítio:</strong> produção global precisa multiplicar 5x até 2030. Brasil já é top 6 produtor e tem 11 projetos em desenvolvimento no "Lithium Valley" (MG).</p>
+          <p>→ <strong style="color:var(--accent)">Níquel:</strong> demanda para baterias cresce 5,3% CAGR até 2030. Oferta brasileira pode crescer ~4x até o final da década (de 20-25kt para ~100kt/ano), colocando o país entre os 5 maiores produtores globais.</p>
+          <p>→ <strong style="color:var(--accent)">Terras raras:</strong> China controla ~90% do refino. Ocidente já está buscando supply alternativo — Brasil tem 23% das reservas globais (#2) e já conta com um ecossistema de empresas focadas no segmento: Serra Verde (GO, já em produção), Viridis Mining (Poços de Caldas, NPV US$1,4bi), Meteoric Resources (Caldeira/MG, maior depósito de argila iônica do mundo), Aclara Resources (GO, planta-piloto operacional), entre outras.</p>
+        </div>
+      </div>
+      <div class="ins">
+        <p>"Cada um desses metais precisa de novos projetos — e cada novo projeto precisa de financiamento, hedge, garantias e estruturação. O Brasil, pela geologia e pelo pipeline, terá papel central nessa expansão de oferta. A oportunidade para quem souber se posicionar nesse ecossistema é estrutural."</p>
+      </div>
+    </div>
+  </div>
+  <div class="src">Fontes: IEA Global Critical Minerals Outlook 2025, IEA Energy & AI, World Gold Council</div>
+</section>
+
+<!-- 2. BRASIL -->
+<section id="brasil" style="background:linear-gradient(180deg,var(--navy2),var(--navy));">
+  <div class="stag">02 — O Brasil no Spotlight</div>
+  <div class="stitle">Geologia de <span style="color:var(--green)">classe mundial</span><br>e pipeline concreto de projetos</div>
+  <div class="ssub">Brasil possui posição de destaque em reservas minerais e pipeline extenso de projetos de crescimento em diversos metais.</div>
+
+  <div class="tc">
+    <div>
+      <h3 style="font-size:16px; margin-bottom:16px; color:var(--g200);">Posição do Brasil — Reservas vs. Produção</h3>
+      <table class="dt">
+        <thead><tr><th>Mineral</th><th>Reservas</th><th>Produção</th></tr></thead>
+        <tbody>
+          <tr><td>Nióbio</td><td class="rk">#1</td><td class="rk">#1</td></tr>
+          <tr><td>Min. de Ferro</td><td class="rk">#2</td><td class="rk">#2</td></tr>
+          <tr><td>Terras Raras</td><td class="rk">#2</td><td class="rk">—</td></tr>
+          <tr><td>Grafita</td><td class="rk">#2</td><td class="rk">#4</td></tr>
+          <tr><td>Níquel</td><td class="rk">#3</td><td class="rk">#8</td></tr>
+          <tr><td>Manganês</td><td class="rk">#3</td><td class="rk">#7</td></tr>
+          <tr><td>Bauxita</td><td class="rk">#5</td><td class="rk">#4</td></tr>
+          <tr><td>Estanho</td><td class="rk">#4</td><td class="rk">#6</td></tr>
+          <tr><td>Lítio</td><td class="rk">#7</td><td class="rk">#8</td></tr>
+          <tr><td>Cobre</td><td class="rk">#19</td><td class="rk">#14</td></tr>
+          <tr><td>Ouro</td><td class="rk">Top 10</td><td class="rk">#10</td></tr>
+        </tbody>
+      </table>
+      <div class="src">Fontes: USGS, SGB/CPRM, ANM, IBRAM</div>
+
+      <div class="c" style="margin-top:20px;">
+        <div class="big" style="color:var(--green);">~70%</div>
+        <h3>do território inexplorado</h3>
+        <p>Apenas ~30% do Brasil possui mapeamento geológico detalhado. Canadá e Austrália: praticamente 100%. O potencial de novas descobertas de classe mundial é enorme.</p>
+      </div>
+    </div>
+
+    <div>
+      <div class="c" style="margin-bottom:20px;">
+        <div class="big" style="color:var(--accent);">US$68,4bi</div>
+        <h3>Investimentos 2025-2029 (IBRAM)</h3>
+        <p>+6,6% vs ciclo anterior. MG (US$16,5bi), PA (US$13,5bi), BA (US$9bi).</p>
+        <div style="margin-top:14px;">
+          <div class="bar-chart">
+            <div class="bar-item"><div class="bar-label">Min. de Ferro</div><div class="bar-track"><div class="bar-fill" style="width:100%;background:linear-gradient(90deg,#555,#888);">US$19,6bi</div></div></div>
+            <div class="bar-item"><div class="bar-label">Socioamb.</div><div class="bar-track"><div class="bar-fill" style="width:58%;background:linear-gradient(90deg,var(--green),#3dd);">US$11,3bi</div></div></div>
+            <div class="bar-item"><div class="bar-label">Logística</div><div class="bar-track"><div class="bar-fill" style="width:56%;background:linear-gradient(90deg,var(--teal),#0dd);">US$10,9bi</div></div></div>
+            <div class="bar-item"><div class="bar-label">Cobre</div><div class="bar-track"><div class="bar-fill" style="width:37%;background:linear-gradient(90deg,var(--copper),#d99);">US$7,3bi</div></div></div>
+            <div class="bar-item"><div class="bar-label">Fertilizantes</div><div class="bar-track"><div class="bar-fill" style="width:28%;background:linear-gradient(90deg,#8b5,#ad8);">US$5,6bi</div></div></div>
+            <div class="bar-item"><div class="bar-label">Níquel</div><div class="bar-track"><div class="bar-fill" style="width:19%;background:linear-gradient(90deg,var(--teal),#0bb);">US$3,8bi</div></div></div>
+            <div class="bar-item"><div class="bar-label">Terras Raras</div><div class="bar-track"><div class="bar-fill" style="width:11%;background:linear-gradient(90deg,#a5d,#d8e);">US$2,2bi</div></div></div>
+            <div class="bar-item"><div class="bar-label">Ouro</div><div class="bar-track"><div class="bar-fill" style="width:11%;background:linear-gradient(90deg,var(--gold),var(--gold-light));">US$2,1bi</div></div></div>
+          </div>
+        </div>
+        <div class="src">Fonte: IBRAM (2025)</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Projetos -->
+  <h3 style="font-size:18px; font-weight:700; margin:36px 0 20px;">Projetos concretos em desenvolvimento</h3>
+  <div class="proj">
+    <div class="proj-card" style="border-left:3px solid var(--copper);">
+      <div class="proj-name">Vale Base Metals — Cobre</div>
+      <div class="proj-co">Cobre · Pará (Carajás)</div>
+      <p>Produção ~2x até 2030 (382kt → 420-500kt). Pipeline: Bacaba, Salobo CPF, Alemão, 118, Cristalino, Paulo Afonso. US$3,5bi em CAPEX nos próximos 5 anos.</p>
+    </div>
+    <div class="proj-card" style="border-left:3px solid var(--copper);">
+      <div class="proj-name">Ero Copper</div>
+      <div class="proj-co">Cobre · PA / BA</div>
+      <p>Tucumã (nova mina) + Furnas (BA). Earn-in com Vale para exploração em Carajás.</p>
+    </div>
+    <div class="proj-card" style="border-left:3px solid var(--teal);">
+      <div class="proj-name">Sigma Lithium</div>
+      <div class="proj-co">Lítio · MG (Jequitinhonha)</div>
+      <p>Expansão de capacidade em andamento. Listada na TSX e Nasdaq.</p>
+    </div>
+    <div class="proj-card" style="border-left:3px solid var(--teal);">
+      <div class="proj-name">Lithium Ionic / Atlas Lithium</div>
+      <div class="proj-co">Lítio · MG</div>
+      <p>Projetos em desenvolvimento no "Lithium Valley" do Jequitinhonha. Financiados com capital estrangeiro (EXIM Bank, Nasdaq).</p>
+    </div>
+    <div class="proj-card" style="border-left:3px solid var(--green);">
+      <div class="proj-name">Centaurus — Jaguar</div>
+      <div class="proj-co">Níquel · Pará (Carajás)</div>
+      <p>Um dos maiores depósitos de níquel sulfetado em desenvolvimento no mundo.</p>
+    </div>
+    <div class="proj-card" style="border-left:3px solid var(--green);">
+      <div class="proj-name">Brazilian Nickel</div>
+      <div class="proj-co">Níquel + Cobalto · Piauí</div>
+      <p>Processo inovador de heap leach. Financiado pela DFC americana.</p>
+    </div>
+    <div class="proj-card" style="border-left:3px solid #a5d;">
+      <div class="proj-name">Serra Verde / Viridis / Meteoric / Aclara</div>
+      <div class="proj-co">Terras Raras · GO / MG</div>
+      <p>Ecossistema em formação. Serra Verde já em produção. Brasil como alternativa ao domínio chinês.</p>
+    </div>
+    <div class="proj-card" style="border-left:3px solid var(--gold);">
+      <div class="proj-name">Aura Minerals</div>
+      <div class="proj-co">Ouro · Multi-estado</div>
+      <p>Matupá (greenfield) + expansões brownfield em Borborema e Almas. IPO Nasdaq jul/2025.</p>
+    </div>
+    <div class="proj-card" style="border-left:3px solid var(--gold);">
+      <div class="proj-name">G Mining — Tocantinzinho</div>
+      <div class="proj-co">Ouro · PA (Tapajós)</div>
+      <p>Produção iniciada em 2024. Nova fronteira aurífera no Brasil.</p>
+    </div>
+    <div class="proj-card" style="border-left:3px solid var(--gold);">
+      <div class="proj-name">Amapá Gold / Tucano Gold</div>
+      <div class="proj-co">Ouro · Amapá</div>
+      <p>Investimentos brownfield em Tucano Gold.</p>
+    </div>
+  </div>
+
+  <div class="co" style="margin-top:28px;">
+    <p><strong>Quase todas essas empresas são listadas fora do Brasil, e tiveram financiamento com capital estrangeiro.</strong> Existe oportunidade para captar parte desse fluxo.</p>
+  </div>
+</section>
+
+<!-- 3. O GAP -->
+<section id="gap" style="background:linear-gradient(180deg,var(--navy),#0E1C34);">
+  <div class="stag">03 — O Gap</div>
+  <div class="stitle">O ecossistema brasileiro de capital<br>para mineração é <span style="color:var(--red)">estruturalmente raso</span></div>
+  <div class="ssub">A barreira não é geologia. É capital, regulação e infraestrutura de mercado.</div>
+
+  <div class="g4" style="margin-bottom:28px;">
+    <div class="c" style="text-align:center;">
+      <div class="big" style="color:var(--red);">80%</div>
+      <p>do investimento em exploração vem de capital estrangeiro</p>
+      <div class="src">Invest Mining / A&M Infra (2025)</div>
+    </div>
+    <div class="c" style="text-align:center;">
+      <div class="big" style="color:var(--red);">US$300-400M</div>
+      <p>/ano em exploração no Brasil vs US$2bi no Canadá e Austrália</p>
+      <div class="src">S&P Global Market Intelligence</div>
+    </div>
+    <div class="c" style="text-align:center;">
+      <div class="big" style="color:var(--red);">25-35%</div>
+      <p>retorno exigido no Brasil vs 12-18% em jurisdições estáveis</p>
+      <div class="src">Invest Mining / A&M Infra (2025)</div>
+    </div>
+    <div class="c" style="text-align:center;">
+      <div class="big" style="color:var(--red);">0</div>
+      <p>banco brasileiro com franquia verticalizada para mining</p>
+    </div>
+  </div>
+
+  <div class="vs-grid">
+    <div>
+      <div class="c" style="border-color:rgba(10,186,181,.18);">
+        <h3 style="color:var(--teal); margin-bottom:16px;">TSX/TSXV + ASX</h3>
+        <div style="display:flex; flex-direction:column; gap:14px;">
+          <div><div style="font-size:24px; font-weight:800; color:var(--teal);">1.091 + 767</div><p style="font-size:12px;">mineradoras listadas</p></div>
+          <div><div style="font-size:24px; font-weight:800; color:var(--teal);">~60%</div><p style="font-size:12px;">das mineradoras públicas globais</p></div>
+          <div><div style="font-size:24px; font-weight:800; color:var(--teal);">US$43bi</div><p style="font-size:12px;">equity raised na TSX em 5 anos (47% do global)</p></div>
+          <div><div style="font-size:24px; font-weight:800; color:var(--teal);">~250</div><p style="font-size:12px;">analistas cobrindo mineradoras na TSX</p></div>
+        </div>
+        <div style="margin-top:16px;">
+          <span class="pill pill-t">Research setorial</span><span class="pill pill-t">Sales dedicado</span><span class="pill pill-t">Mining funds</span><span class="pill pill-t">Regulação p/ juniors</span>
+        </div>
+      </div>
+    </div>
+    <div class="vs-div">vs</div>
+    <div>
+      <div class="c" style="border-color:rgba(231,76,60,.18);">
+        <h3 style="color:var(--red); margin-bottom:16px;">B3</h3>
+        <div style="display:flex; flex-direction:column; gap:14px;">
+          <div><div style="font-size:24px; font-weight:800; color:var(--red);">&lt; 10</div><p style="font-size:12px;">mineradoras (essencialmente majors)</p></div>
+          <div><div style="font-size:24px; font-weight:800; color:var(--red);">&lt; 1%</div><p style="font-size:12px;">participação global</p></div>
+          <div><div style="font-size:24px; font-weight:800; color:var(--red);">Mínimo</div><p style="font-size:12px;">capital captado (CSN Min. 2021 foi último IPO)</p></div>
+          <div><div style="font-size:24px; font-weight:800; color:var(--red);">0</div><p style="font-size:12px;">juniors puras listadas — todas nasceram produtoras</p></div>
+        </div>
+        <div style="margin-top:16px;">
+          <span class="pill pill-a">Research limitado</span><span class="pill pill-a">Custo alto</span><span class="pill pill-a">CVM não adaptada</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="src">Fontes: TMX Group, ASX, B3, Invest Mining / A&M Infra (2025)</div>
+
+  <div class="ins" style="margin-top:28px;">
+    <p>"Essa estrutura não deve mudar no curto prazo. A TSX tem frameworks específicos para mineração (NI 43-101, SEDAR+, regulação adaptada para juniors) que a B3 e a CVM não possuem. As listagens continuarão concentradas no exterior. Mas isso não significa que não existam oportunidades — pelo contrário."</p>
+  </div>
+
+  <!-- Case Aura -->
+  <h3 style="font-size:18px; font-weight:700; margin:32px 0 16px; color:var(--gold);">Case Aura Minerals: o que aprendemos</h3>
+  <div class="case case-gold">
+    <div class="case-tag" style="color:var(--gold);">Experiência concreta</div>
+    <h3 style="font-size:20px;">De B3 para Nasdaq — e o papel do Itaú</h3>
+    <p style="margin-top:12px;">Nosso diferencial na oferta foi conhecer a companhia desde o início — os ativos, a operação, a tese de investimento no detalhe. Isso nos permitiu acessar um número relevante de investidores estrangeiros durante o IPO na Nasdaq, possivelmente mais do que alguns bancos internacionais do sindicato.</p>
+    <p style="margin-top:12px;">No entanto, a empresa alocou o fee em quem tinha mais "distribuição" — os bancos gringos. Ficamos com parcela pouco relevante dos proceeds, apesar do papel diferenciado.</p>
+    <p style="margin-top:12px;">Hoje, Aura já nos demanda organização de agendas nos EUA, incluindo NDRs — buscando acessar novos investidores americanos.</p>
+  </div>
+
+  <div class="ins" style="margin-top:20px;">
+    <p>"O case Aura mostrou que um banco local pode ter papel relevante em uma oferta internacional — quando conhece a empresa desde o início e domina a tese de investimento no detalhe."</p>
+  </div>
+</section>
+
+<!-- 4. DISCUSSÃO -->
+<section id="pergunta" style="background:linear-gradient(180deg,var(--navy),#0D1A30);">
+  <div class="stag">04 — Discussão</div>
+  <div class="stitle">O setor cresce estruturalmente.<br>Faz sentido o Itaú ser o <span style="color:var(--accent)">banco local líder</span> no segmento?</div>
+  <div class="ssub">A oportunidade vai muito além do mercado de capitais. Mas exige direcionamento claro.</div>
+
+  <!-- Bloco 1: Oportunidade ampla -->
+  <h3 style="font-size:16px; font-weight:700; margin:28px 0 16px; color:var(--g200);">A oportunidade é maior que mercado de capitais</h3>
+  <p style="font-size:14px; color:var(--g300); margin-bottom:20px;">PF, IB, Crédito e clientes corporate já nos acessam para projeções e estudos detalhados de commodities metálicas. A demanda interna pelo banco é crescente.</p>
+  <div class="g3" style="margin-bottom:28px;">
+    <div class="c" style="border-left:3px solid var(--accent);">
+      <h3 style="font-size:15px; color:var(--accent);">Research / Inteligência</h3>
+      <p style="font-size:13px; color:var(--g300); margin-top:6px;">Expansão e mais profundidade em coberturas de commodities metálicas (Cobre, Ouro, Terras Raras, Níquel) e aumento das empresas sob cobertura. Já cobrimos minério de ferro e temos soft coverage de cobre e ouro — existe espaço para aprofundar.</p>
+    </div>
+    <div class="c" style="border-left:3px solid var(--teal);">
+      <h3 style="font-size:15px; color:var(--teal);">Cross-sell bancário</h3>
+      <p style="font-size:13px; color:var(--g300); margin-top:6px;">Project finance, hedge, garantias, trade finance, crédito. Cada novo projeto de mineração gera múltiplas frentes de receita para o banco.</p>
+    </div>
+    <div class="c" style="border-left:3px solid var(--gold);">
+      <h3 style="font-size:15px; color:var(--gold);">Mercado de capitais</h3>
+      <p style="font-size:13px; color:var(--g300); margin-top:6px;">ECM (IPOs, follow-ons), M&A advisory. Pipeline concreto à frente — posicionamento agora pode gerar monetização no médio prazo.</p>
+    </div>
+  </div>
+
+  <!-- Bloco 2: Tabela comparativa -->
+  <h3 style="font-size:16px; font-weight:700; margin:28px 0 16px; color:var(--g200);">Itaú vs. Bancos gringos: onde cada um leva vantagem</h3>
+  <table class="dt" style="margin-bottom:28px;">
+    <thead>
+      <tr><th style="text-align:left;">Dimensão</th><th style="text-align:center;">Bancos gringos</th><th style="text-align:center;">Itaú</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Distribuição para mining funds globais</td><td style="text-align:center; color:var(--teal);">●●●</td><td style="text-align:center; color:var(--red);">●○○</td></tr>
+      <tr><td>Cobertura macro de base metals / precious metals (SxD, preços)</td><td style="text-align:center; color:var(--teal);">●●●</td><td style="text-align:center; color:var(--red);">●○○</td></tr>
+      <tr><td>Research dedicado para mineradoras de base metals / precious metals</td><td style="text-align:center; color:var(--teal);">●●●</td><td style="text-align:center; color:var(--red);">●○○</td></tr>
+      <tr><td>Conferences e roadshows dedicados</td><td style="text-align:center; color:var(--teal);">●●●</td><td style="text-align:center; color:var(--red);">●○○</td></tr>
+      <tr><td>Relacionamento com empresas brasileiras</td><td style="text-align:center; color:var(--red);">●○○</td><td style="text-align:center; color:var(--teal);">●●●</td></tr>
+      <tr><td>Conhecimento operacional dos ativos no Brasil</td><td style="text-align:center; color:var(--red);">●○○</td><td style="text-align:center; color:var(--teal);">●●●</td></tr>
+      <tr><td>Acesso a investidores locais</td><td style="text-align:center; color:var(--red);">●●○</td><td style="text-align:center; color:var(--teal);">●●●</td></tr>
+    </tbody>
+  </table>
+
+  <!-- Bloco 3: O que precisamos -->
+  <h3 style="font-size:16px; font-weight:700; margin:28px 0 16px; color:var(--g200);">O que precisamos para chegar lá</h3>
+  <div class="tc" style="margin-bottom:28px;">
+    <div>
+      <div class="c" style="margin-bottom:20px;">
+        <h3 style="color:var(--accent); font-size:15px; margin-bottom:12px;">O desafio: cobertura de commodities</h3>
+        <p style="font-size:13px; color:var(--g300);">Nos bancos gringos, a cobertura macro de commodities (projeções de SxD, preços) vem de equipes especializadas — o research de empresas apenas consome esses inputs. No Itaú, cada novo segmento exige que o analista cubra tanto a commodity quanto a empresa.</p>
+        <p style="font-size:13px; color:var(--g300); margin-top:10px;">Isso requer tempo e investimento: maior dedicação do time para essa cobertura, assinatura de consultorias especializadas (CRU, Wood Mackenzie).</p>
+      </div>
+      <div class="c">
+        <h3 style="color:var(--teal); font-size:15px; margin-bottom:12px;">Movimento across the board</h3>
+        <p style="font-size:13px; color:var(--g300);">Não basta Research sozinho. Bancos gringos têm times de distribuição focados no setor. Precisaria de um esforço coordenado entre Research, Sales, IB, e áreas de produto.</p>
+        <p style="font-size:13px; color:var(--g300); margin-top:10px;">O ganho inicial pode ser pouco quantificado pela corretora, pela ausência de players na B3 e menor exposição a corretagem externa — mas será bem relevante no posicionamento interno (inteligência para Crédito, IB, áreas de produto) e pelo relacionamento reforçado com clientes corporates/middle do setor.</p>
+      </div>
+    </div>
+    <div>
+      <div class="c" style="margin-bottom:20px;">
+        <h3 style="color:var(--gold); font-size:15px; margin-bottom:12px;">Oportunidades no Research</h3>
+        <div style="display:flex; flex-direction:column; gap:8px;">
+          <p style="font-size:13px; color:var(--g200);">→ Expansão de cobertura de metais: <strong>Cobre, Ouro, Terras Raras</strong> e outros, incluindo modelagem de Oferta e Demanda detalhado e projeções de preços fundamentadas</p>
+          <p style="font-size:13px; color:var(--g200);">→ Ampliação do universo de empresas cobertas</p>
+          <p style="font-size:13px; color:var(--g200);">→ Research como "gerador" de inteligência setorial para o banco</p>
+        </div>
+      </div>
+      <div class="c">
+        <h3 style="color:var(--copper); font-size:15px; margin-bottom:12px;">Pipeline concreto no mercado de capitais</h3>
+        <div style="display:flex; flex-direction:column; gap:8px;">
+          <p style="font-size:13px; color:var(--g200);">→ <strong>Vale Base Metals — potencial spin-off.</strong> EV estimado ~US$40bi. CEO sinalizou readiness para 2026. Nickel, copper, cobalt. Componentes cross-border significativos.</p>
+          <p style="font-size:13px; color:var(--g200);">→ <strong>Amapá Gold estudando IPO.</strong> Mineradoras menores em discussões ativas para listagem.</p>
+          <p style="font-size:13px; color:var(--g200);">→ <strong>M&A global acelerando.</strong> 2025: ano mais forte de M&A em mining desde o superciclo (~US$89bi). Deals cross-border com ativos brasileiros vão continuar.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bloco 4: Brainstorming -->
+  <h3 style="font-size:16px; font-weight:700; margin:28px 0 16px; color:var(--g200);">Brainstorming</h3>
+
+  <div style="display:flex; flex-direction:column; gap:20px;">
+    <div class="c" style="border-left:3px solid var(--accent);">
+      <h3 style="font-size:15px; color:var(--accent); margin-bottom:10px;">Posicionamento no setor</h3>
+      <p style="font-size:13px; color:var(--g300); line-height:1.65;">O setor tem prospecção clara de crescimento. Faz sentido o Itaú aumentar o escopo em relação a mineração e se posicionar como o banco local de referência nesse segmento?</p>
+    </div>
+
+    <div class="c" style="border-left:3px solid var(--teal);">
+      <h3 style="font-size:15px; color:var(--teal); margin-bottom:10px;">Mercado de capitais: qual a estratégia?</h3>
+      <p style="font-size:13px; color:var(--g300); line-height:1.65;">Operações no mercado de capitais seguirão focadas em bolsas no exterior. Para ganhar relevância nessas operações, precisamos mudar a estratégia — a principal vantagem dos bancos gringos é distribuição, algo difícil de replicar. O caminho mais viável parece ser se aproximar das empresas brasileiras desde o início, agregando inteligência: projeções de mercado, preço, modelagem de SxD — atuando de forma similar a uma "consultoria agro" para mining.</p>
+      <p style="font-size:13px; color:var(--g200); margin-top:10px; line-height:1.65;">Essa estratégia faz sentido? Ou a distribuição segue sendo o fator decisivo nessas operações?</p>
+    </div>
+
+    <div class="c" style="border-left:3px solid var(--gold);">
+      <h3 style="font-size:15px; color:var(--gold); margin-bottom:10px;">Inteligência setorial: qual estrutura?</h3>
+      <p style="font-size:13px; color:var(--g300); line-height:1.65;">Nos bancos gringos, a modelagem macro de commodities fica com analistas especializados — separados do research de empresas. No Itaú, existe o modelo da consultoria agro, que opera fora do Research. Qual formato faz sentido para mining? O Research liderando, eventualmente se apoiando em consultorias externas? Outro modelo?</p>
+    </div>
+
+    <div class="c" style="border-left:3px solid var(--copper);">
+      <h3 style="font-size:15px; color:var(--copper); margin-bottom:10px;">Escopo e timing</h3>
+      <p style="font-size:13px; color:var(--g300); line-height:1.65;">Já pretendemos expandir coberturas gradualmente — primeiro cobre, depois ouro, depois avaliar outros. Faz sentido acelerar e ter um portfólio mais amplo no curto prazo, dado o momentum forte do setor e demanda crescente por esse tipo de inteligência de mercado em diversas esferas do banco?</p>
+    </div>
+  </div>
+</section>
+
+<section class="foot">
+  <p style="font-size:18px; font-weight:700; margin-bottom:6px; color:var(--g200);">Mineração — Discussão Estratégica</p>
+  <p>Março 2026</p>
+  <p style="margin-top:20px; font-size:10px; max-width:800px; margin-left:auto; margin-right:auto;">Fontes: IEA Global Critical Minerals Outlook 2025 · IEA Energy & AI · World Gold Council · TSX/TMX Group · ASX · SGB/CPRM · ANM · IBRAM · BNDES · USGS · S&P Global · B3 · "Assimetria do Capital Mineral" (Invest Mining / A&M Infra, 2025)</p>
+</section>
+
+<script>
+  document.querySelectorAll('nav a').forEach(a=>{a.addEventListener('click',e=>{e.preventDefault();const t=document.querySelector(a.getAttribute('href'));if(t)t.scrollIntoView({behavior:'smooth'});});});
+  const ss=document.querySelectorAll('section[id]'),nl=document.querySelectorAll('nav a');
+  window.addEventListener('scroll',()=>{let c='';ss.forEach(s=>{if(window.scrollY>=s.offsetTop-120)c=s.id;});nl.forEach(a=>{a.classList.toggle('active',a.getAttribute('href')==='#'+c);});});
+</script>
+</body>
+</html>
